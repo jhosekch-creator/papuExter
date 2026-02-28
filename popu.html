@@ -1,0 +1,1996 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>Evidence papoušků — PC databázová aplikace (demo UI)</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..900&family=Inter:wght@300..900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      /* Organic / natural, “chovatelství” vibe */
+      --bg: #fbf7f0;
+      --paper: rgba(255,255,255,.72);
+      --paper-2: rgba(255,255,255,.50);
+      --ink: #1d1b16;
+      --muted: rgba(29,27,22,.72);
+      --line: rgba(29,27,22,.14);
+
+      --leaf: #2f6f59;
+      --leaf-2: #1f4f43;
+      --sun: #d59d2a;
+      --berry: #8a2f3d;
+      --sky: #4b6ccf;
+
+      --shadow: 0 18px 50px rgba(18, 14, 8, .10);
+      --shadow-tight: 0 10px 30px rgba(18, 14, 8, .10);
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+
+      --max: 1180px;
+
+      --h1: clamp(2.0rem, 3.2vw, 3.4rem);
+      --h2: clamp(1.25rem, 1.6vw, 1.6rem);
+      --p: clamp(.98rem, 1.1vw, 1.05rem);
+      --small: .92rem;
+
+      --focus: 0 0 0 4px rgba(47,111,89,.20);
+    }
+
+    *{ box-sizing: border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1100px 750px at 10% 0%, rgba(47,111,89,.18), transparent 60%),
+        radial-gradient(900px 650px at 100% 10%, rgba(213,157,42,.16), transparent 58%),
+        radial-gradient(1100px 700px at 40% 120%, rgba(138,47,61,.10), transparent 55%),
+        linear-gradient(180deg, #fffaf2 0%, var(--bg) 55%, #f8f2ea 100%);
+      overflow-x: hidden;
+    }
+
+    /* subtle texture */
+    body:before{
+      content:"";
+      position: fixed;
+      inset: 0;
+      pointer-events:none;
+      background-image:
+        radial-gradient(rgba(29,27,22,.06) 1px, transparent 1px);
+      background-size: 22px 22px;
+      opacity: .18;
+      mix-blend-mode: multiply;
+    }
+
+    a{ color: inherit; }
+    .sr-only{
+      position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0;
+    }
+
+    /* Shell */
+    .shell{
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+    }
+
+    /* Sidebar */
+    aside{
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 22px 18px 18px;
+      border-right: 1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.44));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .brand{
+      display:flex;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 10px 14px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+    .mark{
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      background:
+        radial-gradient(18px 18px at 30% 35%, rgba(255,255,255,.85), transparent 60%),
+        conic-gradient(from 210deg, var(--leaf), var(--sun), var(--sky), var(--berry), var(--leaf));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), var(--shadow-tight);
+      position: relative;
+      overflow:hidden;
+    }
+    .mark:after{
+      content:"";
+      position:absolute;
+      inset:-20%;
+      background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.45), transparent 55%);
+      transform: rotate(14deg);
+    }
+    .brand h1{
+      font-family: Fraunces, serif;
+      font-size: 1.15rem;
+      letter-spacing: .2px;
+      margin: 0;
+      line-height: 1.1;
+    }
+    .brand p{
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: .86rem;
+    }
+
+    nav{
+      display:flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+    }
+
+    .nav-btn{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      cursor:pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+      font-size: .98rem;
+    }
+    .nav-btn .left{
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .nav-btn svg{
+      width: 18px; height: 18px;
+      opacity: .85;
+      flex: 0 0 auto;
+    }
+    .nav-btn .title{
+      display:flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .nav-btn .title b{
+      font-weight: 650;
+      letter-spacing: .1px;
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-btn .title span{
+      font-size: .84rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow:hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-btn .pill{
+      font-variant-numeric: tabular-nums;
+      font-size: .82rem;
+      padding: 6px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.55);
+    }
+
+    .nav-btn:hover{
+      background: rgba(255,255,255,.55);
+      border-color: rgba(29,27,22,.10);
+      transform: translateY(-1px);
+    }
+    .nav-btn:active{
+      transform: translateY(0px) scale(.99);
+    }
+    .nav-btn[aria-current="page"]{
+      background: linear-gradient(180deg, rgba(47,111,89,.18), rgba(255,255,255,.55));
+      border-color: rgba(47,111,89,.25);
+      box-shadow: 0 12px 26px rgba(31,79,67,.12);
+    }
+
+    .side-footer{
+      margin-top: auto;
+      padding: 10px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .side-footer .row{
+      display:flex; gap: 10px; align-items:center; justify-content: space-between;
+      margin-top: 10px;
+    }
+    .kbd{
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.55);
+      padding: 4px 8px;
+      border-radius: 10px;
+      font-size: .82rem;
+      color: rgba(29,27,22,.78);
+    }
+
+    /* Main */
+    main{
+      padding: 26px 22px 34px;
+    }
+    .wrap{
+      max-width: var(--max);
+      margin: 0 auto;
+      display:flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header.topbar{
+      display:flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 20px 18px;
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(29,27,22,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.55));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* decorative inline-svg backdrop */
+    .topbar:before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      background:
+        radial-gradient(420px 220px at 12% 20%, rgba(47,111,89,.14), transparent 60%),
+        radial-gradient(380px 240px at 85% 25%, rgba(213,157,42,.16), transparent 55%),
+        radial-gradient(520px 280px at 70% 115%, rgba(75,108,207,.10), transparent 60%);
+      pointer-events:none;
+    }
+    .topbar > *{ position: relative; }
+
+    .headline h2{
+      margin:0;
+      font-family: Fraunces, serif;
+      font-size: var(--h1);
+      letter-spacing: .2px;
+      line-height: 1.05;
+    }
+    .headline p{
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: var(--p);
+      max-width: 62ch;
+    }
+
+    .top-actions{
+      display:flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn{
+      border: 1px solid rgba(29,27,22,.14);
+      background: rgba(255,255,255,.62);
+      color: var(--ink);
+      padding: 11px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      display:inline-flex;
+      gap: 10px;
+      align-items:center;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+      user-select:none;
+      white-space: nowrap;
+    }
+    .btn svg{ width: 18px; height: 18px; opacity: .9; }
+    .btn:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 16px 32px rgba(18, 14, 8, .10);
+      border-color: rgba(29,27,22,.18);
+      background: rgba(255,255,255,.78);
+    }
+    .btn:active{ transform: translateY(0) scale(.99); }
+    .btn.primary{
+      border-color: rgba(47,111,89,.35);
+      background: linear-gradient(180deg, rgba(47,111,89,.18), rgba(255,255,255,.62));
+    }
+    .btn.danger{
+      border-color: rgba(138,47,61,.30);
+      background: linear-gradient(180deg, rgba(138,47,61,.12), rgba(255,255,255,.62));
+    }
+    .btn:focus-visible{
+      outline: none;
+      box-shadow: var(--focus), 0 16px 32px rgba(18, 14, 8, .10);
+    }
+
+    /* Content layout */
+    .grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    section.panel{
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(29,27,22,.10);
+      background: linear-gradient(180deg, rgba(255,255,255,.76), rgba(255,255,255,.52));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .panel-head{
+      display:flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .panel-head h3{
+      margin:0;
+      font-family: Fraunces, serif;
+      font-size: var(--h2);
+      letter-spacing: .2px;
+    }
+    .panel-head .sub{
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+    .panel-head .stack{
+      display:flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .panel-body{
+      padding: 14px 18px 18px;
+    }
+
+    /* Search row */
+    .filters{
+      display:flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 0 0 10px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 220px;
+      flex: 1 1 260px;
+    }
+    label{
+      font-size: .86rem;
+      color: rgba(29,27,22,.75);
+    }
+    input, select, textarea{
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(29,27,22,.16);
+      background: rgba(255,255,255,.75);
+      color: var(--ink);
+      font: inherit;
+      transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+    }
+    textarea{ min-height: 96px; resize: vertical; }
+    input:focus, select:focus, textarea:focus{
+      outline: none;
+      box-shadow: var(--focus);
+      border-color: rgba(47,111,89,.35);
+    }
+
+    .filters .field.compact{
+      min-width: 160px;
+      flex: 0 1 200px;
+    }
+
+    /* Table */
+    .table-wrap{
+      overflow:auto;
+      border-radius: 16px;
+      border: 1px solid rgba(29,27,22,.10);
+      background: rgba(255,255,255,.55);
+    }
+    table{
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 820px;
+      font-size: .95rem;
+    }
+    thead th{
+      text-align:left;
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--line);
+      color: rgba(29,27,22,.76);
+      font-weight: 650;
+      letter-spacing: .2px;
+      position: sticky;
+      top: 0;
+      background: rgba(255,255,255,.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 1;
+    }
+    tbody td{
+      padding: 12px 12px;
+      border-bottom: 1px solid rgba(29,27,22,.08);
+      vertical-align: top;
+    }
+    tbody tr{
+      transition: background .14s ease;
+      cursor: default;
+    }
+    tbody tr:hover{
+      background: rgba(47,111,89,.06);
+    }
+    tbody tr[aria-selected="true"]{
+      background: rgba(47,111,89,.10);
+      outline: 1px solid rgba(47,111,89,.22);
+      outline-offset: -1px;
+    }
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(29,27,22,.12);
+      background: rgba(255,255,255,.62);
+      font-size: .86rem;
+      white-space: nowrap;
+    }
+    .dot{
+      width: 10px; height: 10px;
+      border-radius: 999px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.55);
+      border: 1px solid rgba(29,27,22,.10);
+      flex: 0 0 auto;
+    }
+
+    /* Right column summary */
+    .summary{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .statline{
+      display:flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0 0;
+      border-top: 1px dashed rgba(29,27,22,.18);
+      margin-top: 12px;
+    }
+    .statline:first-child{ border-top: 0; margin-top: 0; padding-top: 0; }
+    .statline b{
+      font-family: Fraunces, serif;
+      font-size: 1.25rem;
+      letter-spacing: .2px;
+    }
+    .statline span{
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .mini-actions{
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    /* Dialog */
+    dialog{
+      width: min(860px, calc(100vw - 24px));
+      border: 1px solid rgba(29,27,22,.14);
+      border-radius: 22px;
+      padding: 0;
+      background:
+        radial-gradient(500px 260px at 10% 0%, rgba(47,111,89,.12), transparent 60%),
+        radial-gradient(520px 260px at 90% 10%, rgba(213,157,42,.12), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.90), rgba(255,255,255,.72));
+      box-shadow: 0 28px 80px rgba(18, 14, 8, .22);
+      overflow:hidden;
+    }
+    dialog::backdrop{
+      background: rgba(20,16,10,.55);
+      backdrop-filter: blur(6px);
+    }
+
+    .dlg-head{
+      padding: 16px 18px 12px;
+      border-bottom: 1px solid rgba(29,27,22,.12);
+      display:flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dlg-head h3{
+      margin:0;
+      font-family: Fraunces, serif;
+      font-size: 1.55rem;
+      letter-spacing: .2px;
+    }
+    .dlg-head p{
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: .95rem;
+      max-width: 70ch;
+    }
+    .dlg-body{
+      padding: 14px 18px 18px;
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 12px;
+    }
+    .col-12{ grid-column: span 12; }
+    .col-8{ grid-column: span 8; }
+    .col-6{ grid-column: span 6; }
+    .col-4{ grid-column: span 4; }
+    .col-3{ grid-column: span 3; }
+
+    .dlg-foot{
+      padding: 14px 18px 18px;
+      border-top: 1px solid rgba(29,27,22,.12);
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hint{
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    /* Toast */
+    .toast{
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      width: min(420px, calc(100vw - 32px));
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(29,27,22,.14);
+      background: rgba(255,255,255,.80);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 18px 48px rgba(18, 14, 8, .18);
+      display:none;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .toast.show{ display:flex; animation: pop .22s ease-out; }
+    .toast .icon{
+      width: 34px; height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(47,111,89,.18), rgba(255,255,255,.70));
+      border: 1px solid rgba(47,111,89,.20);
+      display:grid;
+      place-items:center;
+      flex: 0 0 auto;
+    }
+    .toast .icon svg{ width: 18px; height: 18px; }
+    .toast b{ display:block; margin: 1px 0 2px; }
+    .toast p{ margin:0; color: var(--muted); font-size: .92rem; }
+    @keyframes pop{
+      from{ transform: translateY(10px); opacity:0; }
+      to{ transform: translateY(0); opacity:1; }
+    }
+
+    /* Reveal */
+    .reveal{
+      opacity: 0;
+      transform: translateY(10px);
+      animation: rise .6s ease forwards;
+    }
+    .reveal.d2{ animation-delay: .06s; }
+    .reveal.d3{ animation-delay: .12s; }
+    .reveal.d4{ animation-delay: .18s; }
+    @keyframes rise{
+      to{ opacity:1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .shell{ grid-template-columns: 1fr; }
+      aside{
+        position: relative;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      nav{
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .nav-btn{
+        flex: 1 1 240px;
+      }
+      .grid{
+        grid-template-columns: 1fr;
+      }
+      table{ min-width: 760px; }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      *{ animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      .reveal{ opacity:1 !important; transform:none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <h1>Evidence papoušků</h1>
+          <p>Lokální databáze chovu (demo)</p>
+        </div>
+      </div>
+
+      <nav aria-label="Hlavní navigace">
+        <button class="nav-btn" data-view="birds" aria-current="page" type="button">
+          <span class="left">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 14c3.5-7 9-8 12-6-2 2-1 6-5 9-4.2 3.1-9 2-9-3Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M11 13c.6 2.3-.2 4.7-2 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="title">
+              <b>Ptáci</b>
+              <span>Přehled chovaných jedinců</span>
+            </span>
+          </span>
+          <span class="pill" id="pillBirds">0</span>
+        </button>
+
+        <button class="nav-btn" data-view="breeders" aria-current="false" type="button">
+          <span class="left">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M4.5 20c1.6-4.2 5-6 7.5-6s5.9 1.8 7.5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="title">
+              <b>Chovatelé</b>
+              <span>Kontakty a základní údaje</span>
+            </span>
+          </span>
+          <span class="pill" id="pillBreeders">0</span>
+        </button>
+
+        <button class="nav-btn" data-view="about" aria-current="false" type="button">
+          <span class="left">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2.8c5.1 0 9.2 4.1 9.2 9.2S17.1 21.2 12 21.2 2.8 17.1 2.8 12 6.9 2.8 12 2.8Z" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M12 10.7v6.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M12 7.5h.01" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+            </svg>
+            <span class="title">
+              <b>Jak to funguje</b>
+              <span>Ukládání, export, tipy</span>
+            </span>
+          </span>
+          <span class="pill">?</span>
+        </button>
+      </nav>
+
+      <div class="side-footer">
+        <div><b>Klávesové zkratky</b></div>
+        <div class="row">
+          <span>Nový záznam</span><span class="kbd">N</span>
+        </div>
+        <div class="row">
+          <span>Hledat</span><span class="kbd">/</span>
+        </div>
+        <div class="row">
+          <span>Export</span><span class="kbd">E</span>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div class="wrap">
+
+        <!-- BIRDS VIEW -->
+        <section id="view-birds" class="view">
+          <header class="topbar reveal">
+            <div class="headline">
+              <h2>Přehled chovaných ptáků</h2>
+              <p>
+                Záznamy jsou v této ukázce ukládány <b>lokálně v prohlížeči</b> (LocalStorage).
+                Pro skutečnou PC databázovou aplikaci (např. Windows) je vhodné použít SQLite + desktopový framework.
+              </p>
+            </div>
+            <div class="top-actions">
+              <button class="btn primary" id="btnAddBird" type="button" title="Přidat ptáka (N)">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
+                Přidat ptáka
+              </button>
+              <button class="btn" id="btnExportBirds" type="button" title="Exportovat (E)">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3v10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                  <path d="M8 9.5 12 13.5l4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M5 14.5v4.5h14v-4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Export (CSV)
+              </button>
+              <button class="btn danger" id="btnWipeAll" type="button" title="Smazat vše (opatrně)">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M9 3h6l1 2h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                  <path d="M6.5 7h11l-1 14h-9l-1-14Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                  <path d="M10 11v6M14 11v6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
+                Vymazat data
+              </button>
+            </div>
+          </header>
+
+          <div class="grid">
+            <section class="panel reveal d2" aria-labelledby="birdsTableTitle">
+              <div class="panel-head">
+                <div class="stack">
+                  <h3 id="birdsTableTitle">Evidence ptáků</h3>
+                  <div class="sub">Kliknutím vybereš řádek. Dvojklik otevře editaci.</div>
+                </div>
+              </div>
+
+              <div class="panel-body">
+                <div class="filters" role="region" aria-label="Filtrování ptáků">
+                  <div class="field">
+                    <label for="birdSearch">Hledat (druh, mutace, kroužek, barva)</label>
+                    <input id="birdSearch" type="search" placeholder="např. ara, lutino, CZ-2024-001…" autocomplete="off" />
+                  </div>
+                  <div class="field compact">
+                    <label for="birdSex">Pohlaví</label>
+                    <select id="birdSex">
+                      <option value="">Všechna</option>
+                      <option value="M">Samec</option>
+                      <option value="F">Samice</option>
+                      <option value="U">Neznámé</option>
+                    </select>
+                  </div>
+                  <div class="field compact">
+                    <label for="birdBreeder">Chovatel</label>
+                    <select id="birdBreeder">
+                      <option value="">Všichni</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="table-wrap" role="region" aria-label="Tabulka ptáků" tabindex="0">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Druh</th>
+                        <th>Pohlaví</th>
+                        <th>Kroužek (číslo)</th>
+                        <th>Barva kroužku</th>
+                        <th>Datum pořízení</th>
+                        <th>Barva zvířete</th>
+                        <th>Mutace</th>
+                        <th>Poznámka</th>
+                      </tr>
+                    </thead>
+                    <tbody id="birdsTbody">
+                      <!-- JS -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <aside class="summary">
+              <section class="panel reveal d3" aria-labelledby="summaryTitle">
+                <div class="panel-head">
+                  <div class="stack">
+                    <h3 id="summaryTitle">Souhrn & výběr</h3>
+                    <div class="sub">Rychlé informace a akce nad záznamem.</div>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="statline">
+                    <span>Celkem ptáků</span>
+                    <b id="statTotalBirds">0</b>
+                  </div>
+                  <div class="statline">
+                    <span>Filtrované</span>
+                    <b id="statFilteredBirds">0</b>
+                  </div>
+                  <div class="statline">
+                    <span>Chovatelé</span>
+                    <b id="statBreeders">0</b>
+                  </div>
+
+                  <div class="mini-actions" aria-label="Akce nad vybraným ptákem">
+                    <button class="btn" id="btnEditBird" type="button" disabled>
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M4 20h4l10.5-10.5a2 2 0 0 0 0-3L16.5 4a2 2 0 0 0-3 0L3 14.5V20Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                        <path d="M12.8 5.2l6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                      </svg>
+                      Upravit
+                    </button>
+                    <button class="btn danger" id="btnDeleteBird" type="button" disabled>
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M9 3h6l1 2h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                        <path d="M6.5 7h11l-1 14h-9l-1-14Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                      </svg>
+                      Smazat
+                    </button>
+                  </div>
+
+                  <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:8px;" aria-label="Legenda">
+                    <span class="tag"><span class="dot" style="background: var(--leaf)"></span> aktivní evidence</span>
+                    <span class="tag"><span class="dot" style="background: var(--sun)"></span> kroužek</span>
+                    <span class="tag"><span class="dot" style="background: var(--sky)"></span> mutace</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="panel reveal d4" aria-labelledby="quickTitle">
+                <div class="panel-head">
+                  <div class="stack">
+                    <h3 id="quickTitle">Rychlý start</h3>
+                    <div class="sub">Vytvořím ukázková data nebo vše vyčistím.</div>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn primary" id="btnSeed" type="button">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 3c4.5 3 6.6 7.3 6.6 10.3S16.6 21 12 21s-6.6-4.7-6.6-7.7S7.5 6 12 3Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                        <path d="M12 8v9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                      </svg>
+                      Načíst ukázku
+                    </button>
+                    <button class="btn" id="btnClearSelection" type="button">
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                      </svg>
+                      Zrušit výběr
+                    </button>
+                  </div>
+                  <p class="hint" style="margin:12px 0 0;">
+                    Tip: dvojklik na řádek = editace. Hledání funguje napříč více poli.
+                  </p>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <!-- BREEDERS VIEW -->
+        <section id="view-breeders" class="view" hidden>
+          <header class="topbar reveal">
+            <div class="headline">
+              <h2>Seznam chovatelů</h2>
+              <p>
+                U každého chovatele eviduješ jméno, příjmení, bydliště, telefon a e‑mail. Ptáky lze přiřadit ke konkrétnímu chovateli.
+              </p>
+            </div>
+            <div class="top-actions">
+              <button class="btn primary" id="btnAddBreeder" type="button" title="Přidat chovatele (N)">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
+                Přidat chovatele
+              </button>
+              <button class="btn" id="btnExportBreeders" type="button" title="Exportovat (E)">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3v10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                  <path d="M8 9.5 12 13.5l4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M5 14.5v4.5h14v-4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Export (CSV)
+              </button>
+            </div>
+          </header>
+
+          <div class="grid">
+            <section class="panel reveal d2" aria-labelledby="breedersTitle">
+              <div class="panel-head">
+                <div class="stack">
+                  <h3 id="breedersTitle">Evidence chovatelů</h3>
+                  <div class="sub">Kliknutím vybereš řádek. Dvojklik otevře editaci.</div>
+                </div>
+              </div>
+
+              <div class="panel-body">
+                <div class="filters">
+                  <div class="field">
+                    <label for="breederSearch">Hledat (jméno, příjmení, tel, email, bydliště)</label>
+                    <input id="breederSearch" type="search" placeholder="např. Novák, +420, Brno…" autocomplete="off" />
+                  </div>
+                </div>
+
+                <div class="table-wrap" role="region" aria-label="Tabulka chovatelů" tabindex="0">
+                  <table style="min-width: 760px;">
+                    <thead>
+                      <tr>
+                        <th>Jméno</th>
+                        <th>Příjmení</th>
+                        <th>B bydliště</th>
+                        <th>Telefon</th>
+                        <th>E‑mail</th>
+                        <th>Poznámka</th>
+                      </tr>
+                    </thead>
+                    <tbody id="breedersTbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            <aside class="summary">
+              <section class="panel reveal d3" aria-labelledby="breederSummaryTitle">
+                <div class="panel-head">
+                  <div class="stack">
+                    <h3 id="breederSummaryTitle">Souhrn & výběr</h3>
+                    <div class="sub">Akce nad vybraným chovatelem.</div>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <div class="statline">
+                    <span>Celkem chovatelů</span>
+                    <b id="statTotalBreeders">0</b>
+                  </div>
+                  <div class="statline">
+                    <span>Filtrované</span>
+                    <b id="statFilteredBreeders">0</b>
+                  </div>
+                  <div class="statline">
+                    <span>Ptáci v evidenci</span>
+                    <b id="statBirds2">0</b>
+                  </div>
+
+                  <div class="mini-actions">
+                    <button class="btn" id="btnEditBreeder" type="button" disabled>
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M4 20h4l10.5-10.5a2 2 0 0 0 0-3L16.5 4a2 2 0 0 0-3 0L3 14.5V20Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                        <path d="M12.8 5.2l6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                      </svg>
+                      Upravit
+                    </button>
+                    <button class="btn danger" id="btnDeleteBreeder" type="button" disabled>
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M9 3h6l1 2h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                        <path d="M6.5 7h11l-1 14h-9l-1-14Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                      </svg>
+                      Smazat
+                    </button>
+                  </div>
+
+                  <p class="hint" style="margin:12px 0 0;">
+                    Pozn.: Pokud smažeš chovatele, ptáci zůstanou — jen se odpojí přiřazení.
+                  </p>
+                </div>
+              </section>
+
+              <section class="panel reveal d4" aria-labelledby="breederQuickTitle">
+                <div class="panel-head">
+                  <div class="stack">
+                    <h3 id="breederQuickTitle">Tipy pro databázi</h3>
+                    <div class="sub">Jak to převést do „opravdové“ PC aplikace.</div>
+                  </div>
+                </div>
+                <div class="panel-body">
+                  <ul style="margin:0; padding-left: 18px; color: rgba(29,27,22,.82); line-height: 1.6;">
+                    <li><b>SQLite</b> jako lokální databáze (jeden soubor).</li>
+                    <li><b>Electron/Tauri</b> (web UI) nebo <b>.NET (WPF/WinUI)</b> pro Windows.</li>
+                    <li>Export do CSV/Excel, zálohy, tiskové sestavy.</li>
+                  </ul>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ABOUT VIEW -->
+        <section id="view-about" class="view" hidden>
+          <header class="topbar reveal">
+            <div class="headline">
+              <h2>Jak to funguje (demo)</h2>
+              <p>
+                Toto je <b>jednosouborová HTML aplikace</b> jako prototyp UI/UX. Data se ukládají do LocalStorage, takže fungují offline.
+                Pokud chceš, mohu navrhnout i skutečnou PC aplikaci se SQLite a instalátorem.
+              </p>
+            </div>
+            <div class="top-actions">
+              <button class="btn" id="btnExportAll" type="button">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 3v10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                  <path d="M8 9.5 12 13.5l4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M5 14.5v4.5h14v-4.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Export vše (ZIP není)
+              </button>
+            </div>
+          </header>
+
+          <section class="panel reveal d2" style="margin-top:18px;">
+            <div class="panel-head">
+              <div class="stack">
+                <h3>Co je v prototypu</h3>
+                <div class="sub">Záměrně bez externích obrázků, s důrazem na přehlednost.</div>
+              </div>
+            </div>
+            <div class="panel-body" style="font-size: var(--p); color: rgba(29,27,22,.86); line-height: 1.65;">
+              <div style="display:grid; grid-template-columns: 1.15fr .85fr; gap: 18px;">
+                <div>
+                  <p style="margin-top:0;">
+                    <b>Funkce:</b> přidání/editace/smazání chovatelů a ptáků, filtrování, export do CSV, ukázková data, vazba pták → chovatel.
+                  </p>
+                  <p>
+                    <b>Doporučení pro reálnou PC aplikaci:</b> u ptáků přidat unikátní index na číslo kroužku, validace e‑mailu/telefonu,
+                    volitelné číselníky (druh, mutace), a sestavy (např. “přehled dle druhu / chovatele”).
+                  </p>
+                  <p style="margin-bottom:0;">
+                    Chceš aplikaci spíše pro <b>Windows</b> (WPF/WinUI), nebo “jednou a všude” přes <b>Electron/Tauri</b>?
+                  </p>
+                </div>
+                <div style="border-left: 1px solid var(--line); padding-left: 18px;">
+                  <p style="margin-top:0;"><b>Datový model (základ):</b></p>
+                  <ul style="margin:0; padding-left: 18px; line-height: 1.7;">
+                    <li>Chovatel: jméno, příjmení, bydliště, tel, email</li>
+                    <li>Pták: druh, pohlaví, kroužek číslo + barva, datum pořízení, barva zvířete, mutace, poznámka</li>
+                    <li>Vazba: pták → chovatel (volitelně)</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- BIRD DIALOG -->
+  <dialog id="dlgBird" aria-labelledby="dlgBirdTitle">
+    <form method="dialog" id="formBird">
+      <div class="dlg-head">
+        <div>
+          <h3 id="dlgBirdTitle">Pták</h3>
+          <p id="dlgBirdDesc">Vyplň základní údaje. Číslo kroužku doporučuji udržovat unikátní.</p>
+        </div>
+        <button class="btn" type="button" id="btnCloseBird" title="Zavřít">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          Zavřít
+        </button>
+      </div>
+
+      <div class="dlg-body">
+        <input type="hidden" id="birdId" />
+        <div class="form-grid">
+          <div class="col-6">
+            <label for="birdSpecies">Název druhu</label>
+            <input id="birdSpecies" required placeholder="např. andulka vlnkovaná" />
+          </div>
+          <div class="col-3">
+            <label for="birdSex2">Pohlaví</label>
+            <select id="birdSex2" required>
+              <option value="U">Neznámé</option>
+              <option value="M">Samec</option>
+              <option value="F">Samice</option>
+            </select>
+          </div>
+          <div class="col-3">
+            <label for="birdAcquired">Datum pořízení</label>
+            <input id="birdAcquired" type="date" />
+          </div>
+
+          <div class="col-6">
+            <label for="birdRingNo">Číslo kroužku</label>
+            <input id="birdRingNo" placeholder="např. CZ-2024-001" />
+          </div>
+          <div class="col-6">
+            <label for="birdRingColor">Barva kroužku</label>
+            <input id="birdRingColor" placeholder="např. modrá" />
+          </div>
+
+          <div class="col-6">
+            <label for="birdColor">Barva zvířete</label>
+            <input id="birdColor" placeholder="např. zelená" />
+          </div>
+          <div class="col-6">
+            <label for="birdMutation">Název mutace</label>
+            <input id="birdMutation" placeholder="např. lutino, albino…" />
+          </div>
+
+          <div class="col-6">
+            <label for="birdBreeder2">Chovatel (volitelné)</label>
+            <select id="birdBreeder2">
+              <option value="">— nepřiřazeno —</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label for="birdExtra">Další údaje (volitelné)</label>
+            <input id="birdExtra" placeholder="např. původ, rodiče, zdravotní poznámky…" />
+          </div>
+
+          <div class="col-12">
+            <label for="birdNote">Poznámka</label>
+            <textarea id="birdNote" placeholder="Cokoliv důležitého k tomuto jedinci…"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="dlg-foot">
+        <span class="hint" id="birdFormHint">Ukládá se lokálně v prohlížeči.</span>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" type="button" id="btnBirdCancel">Zrušit</button>
+          <button class="btn primary" type="submit" id="btnBirdSave">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12.5 10 17l9-10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Uložit
+          </button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- BREEDER DIALOG -->
+  <dialog id="dlgBreeder" aria-labelledby="dlgBreederTitle">
+    <form method="dialog" id="formBreeder">
+      <div class="dlg-head">
+        <div>
+          <h3 id="dlgBreederTitle">Chovatel</h3>
+          <p>Kontaktní údaje se hodí pro rychlé dohledání původu jedince.</p>
+        </div>
+        <button class="btn" type="button" id="btnCloseBreeder" title="Zavřít">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          Zavřít
+        </button>
+      </div>
+
+      <div class="dlg-body">
+        <input type="hidden" id="breederId" />
+        <div class="form-grid">
+          <div class="col-6">
+            <label for="breederFirst">Jméno</label>
+            <input id="breederFirst" required placeholder="např. Jan" />
+          </div>
+          <div class="col-6">
+            <label for="breederLast">Příjmení</label>
+            <input id="breederLast" required placeholder="např. Novák" />
+          </div>
+
+          <div class="col-8">
+            <label for="breederAddress">Bydliště</label>
+            <input id="breederAddress" placeholder="např. Brno, Česká 12" />
+          </div>
+          <div class="col-4">
+            <label for="breederPhone">Telefon</label>
+            <input id="breederPhone" inputmode="tel" placeholder="+420…" />
+          </div>
+
+          <div class="col-8">
+            <label for="breederEmail">E‑mail</label>
+            <input id="breederEmail" type="email" placeholder="např. chovatel@email.cz" />
+          </div>
+          <div class="col-4">
+            <label for="breederNoteShort">Krátká poznámka</label>
+            <input id="breederNoteShort" placeholder="např. preferovaný kontakt" />
+          </div>
+
+          <div class="col-12">
+            <label for="breederNote">Poznámka</label>
+            <textarea id="breederNote" placeholder="Doplňující informace o chovateli…"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="dlg-foot">
+        <span class="hint">Tip: pro reálný systém přidej validaci telefonních čísel a duplicit.</span>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn" type="button" id="btnBreederCancel">Zrušit</button>
+          <button class="btn primary" type="submit" id="btnBreederSave">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12.5 10 17l9-10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Uložit
+          </button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <div class="icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M5 12.5 10 17l9-10" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <b id="toastTitle">Hotovo</b>
+      <p id="toastMsg">Změny byly uloženy.</p>
+    </div>
+  </div>
+
+  <script>
+    /* =========
+       Storage
+    ========= */
+    const KEY = "papousci_db_v1";
+
+    const uid = () => Math.random().toString(16).slice(2) + "-" + Date.now().toString(16);
+
+    function loadDB(){
+      const raw = localStorage.getItem(KEY);
+      if(!raw) return { breeders: [], birds: [] };
+      try{
+        const db = JSON.parse(raw);
+        return {
+          breeders: Array.isArray(db.breeders) ? db.breeders : [],
+          birds: Array.isArray(db.birds) ? db.birds : []
+        };
+      }catch{
+        return { breeders: [], birds: [] };
+      }
+    }
+
+    function saveDB(db){
+      localStorage.setItem(KEY, JSON.stringify(db));
+    }
+
+    let db = loadDB();
+
+    /* =========
+       Elements
+    ========= */
+    const views = {
+      birds: document.getElementById("view-birds"),
+      breeders: document.getElementById("view-breeders"),
+      about: document.getElementById("view-about")
+    };
+    const navBtns = [...document.querySelectorAll(".nav-btn")];
+
+    const pillBirds = document.getElementById("pillBirds");
+    const pillBreeders = document.getElementById("pillBreeders");
+
+    // Birds
+    const birdsTbody = document.getElementById("birdsTbody");
+    const birdSearch = document.getElementById("birdSearch");
+    const birdSex = document.getElementById("birdSex");
+    const birdBreeder = document.getElementById("birdBreeder");
+
+    const statTotalBirds = document.getElementById("statTotalBirds");
+    const statFilteredBirds = document.getElementById("statFilteredBirds");
+    const statBreeders = document.getElementById("statBreeders");
+
+    const btnAddBird = document.getElementById("btnAddBird");
+    const btnEditBird = document.getElementById("btnEditBird");
+    const btnDeleteBird = document.getElementById("btnDeleteBird");
+    const btnExportBirds = document.getElementById("btnExportBirds");
+    const btnClearSelection = document.getElementById("btnClearSelection");
+    const btnSeed = document.getElementById("btnSeed");
+    const btnWipeAll = document.getElementById("btnWipeAll");
+
+    // Bird dialog
+    const dlgBird = document.getElementById("dlgBird");
+    const formBird = document.getElementById("formBird");
+    const btnCloseBird = document.getElementById("btnCloseBird");
+    const btnBirdCancel = document.getElementById("btnBirdCancel");
+
+    const birdId = document.getElementById("birdId");
+    const birdSpecies = document.getElementById("birdSpecies");
+    const birdSex2 = document.getElementById("birdSex2");
+    const birdRingNo = document.getElementById("birdRingNo");
+    const birdRingColor = document.getElementById("birdRingColor");
+    const birdAcquired = document.getElementById("birdAcquired");
+    const birdColor = document.getElementById("birdColor");
+    const birdMutation = document.getElementById("birdMutation");
+    const birdExtra = document.getElementById("birdExtra");
+    const birdNote = document.getElementById("birdNote");
+    const birdBreeder2 = document.getElementById("birdBreeder2");
+
+    // Breeders
+    const breedersTbody = document.getElementById("breedersTbody");
+    const breederSearch = document.getElementById("breederSearch");
+
+    const statTotalBreeders = document.getElementById("statTotalBreeders");
+    const statFilteredBreeders = document.getElementById("statFilteredBreeders");
+    const statBirds2 = document.getElementById("statBirds2");
+
+    const btnAddBreeder = document.getElementById("btnAddBreeder");
+    const btnEditBreeder = document.getElementById("btnEditBreeder");
+    const btnDeleteBreeder = document.getElementById("btnDeleteBreeder");
+    const btnExportBreeders = document.getElementById("btnExportBreeders");
+
+    // Breeder dialog
+    const dlgBreeder = document.getElementById("dlgBreeder");
+    const formBreeder = document.getElementById("formBreeder");
+    const btnCloseBreeder = document.getElementById("btnCloseBreeder");
+    const btnBreederCancel = document.getElementById("btnBreederCancel");
+
+    const breederId = document.getElementById("breederId");
+    const breederFirst = document.getElementById("breederFirst");
+    const breederLast = document.getElementById("breederLast");
+    const breederAddress = document.getElementById("breederAddress");
+    const breederPhone = document.getElementById("breederPhone");
+    const breederEmail = document.getElementById("breederEmail");
+    const breederNoteShort = document.getElementById("breederNoteShort");
+    const breederNote = document.getElementById("breederNote");
+
+    // About
+    const btnExportAll = document.getElementById("btnExportAll");
+
+    // Toast
+    const toast = document.getElementById("toast");
+    const toastTitle = document.getElementById("toastTitle");
+    const toastMsg = document.getElementById("toastMsg");
+    let toastTimer = null;
+
+    /* =========
+       State
+    ========= */
+    let selectedBirdId = null;
+    let selectedBreederId = null;
+    let currentView = "birds";
+
+    function showToast(title, msg){
+      toastTitle.textContent = title;
+      toastMsg.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=> toast.classList.remove("show"), 2600);
+    }
+
+    function breederLabel(b){
+      const name = `${b.first || ""} ${b.last || ""}`.trim();
+      return name || "(bez jména)";
+    }
+
+    function normalize(s){
+      return (s ?? "").toString().toLowerCase().trim();
+    }
+
+    function ringDotColor(ringColor){
+      const c = normalize(ringColor);
+      if(!c) return "rgba(29,27,22,.25)";
+      const map = [
+        ["zelen", "var(--leaf)"],
+        ["modr", "var(--sky)"],
+        ["žlut", "var(--sun)"],
+        ["zlut", "var(--sun)"],
+        ["oran", "var(--sun)"],
+        ["červ", "var(--berry)"],
+        ["cerv", "var(--berry)"],
+        ["fial", "rgba(90,70,170,.9)"],
+        ["bíl", "rgba(240,240,240,.9)"],
+        ["bil", "rgba(240,240,240,.9)"],
+        ["čern", "rgba(25,25,25,.9)"],
+        ["cern", "rgba(25,25,25,.9)"],
+      ];
+      for(const [k,v] of map){
+        if(c.includes(k)) return v;
+      }
+      return "rgba(29,27,22,.45)";
+    }
+
+    /* =========
+       Rendering
+    ========= */
+    function refreshPills(){
+      pillBirds.textContent = db.birds.length;
+      pillBreeders.textContent = db.breeders.length;
+    }
+
+    function refreshBreederSelects(){
+      // left filter select
+      const currentFilter = birdBreeder.value;
+      birdBreeder.innerHTML = `<option value="">Všichni</option>`;
+      for(const b of db.breeders){
+        const opt = document.createElement("option");
+        opt.value = b.id;
+        opt.textContent = breederLabel(b);
+        birdBreeder.appendChild(opt);
+      }
+      birdBreeder.value = currentFilter;
+
+      // dialog select
+      const currentDlg = birdBreeder2.value;
+      birdBreeder2.innerHTML = `<option value="">— nepřiřazeno —</option>`;
+      for(const b of db.breeders){
+        const opt = document.createElement("option");
+        opt.value = b.id;
+        opt.textContent = breederLabel(b);
+        birdBreeder2.appendChild(opt);
+      }
+      birdBreeder2.value = currentDlg;
+    }
+
+    function filteredBirds(){
+      const q = normalize(birdSearch.value);
+      const sx = birdSex.value;
+      const breederId = birdBreeder.value;
+
+      return db.birds.filter(x=>{
+        if(sx && x.sex !== sx) return false;
+        if(breederId && x.breederId !== breederId) return false;
+
+        if(!q) return true;
+
+        const hay = [
+          x.species, x.mutation, x.ringNo, x.ringColor, x.animalColor, x.note, x.extra
+        ].map(normalize).join(" • ");
+
+        return hay.includes(q);
+      });
+    }
+
+    function renderBirds(){
+      const rows = filteredBirds();
+
+      birdsTbody.innerHTML = "";
+      for(const x of rows){
+        const tr = document.createElement("tr");
+        tr.dataset.id = x.id;
+        tr.tabIndex = 0;
+        tr.setAttribute("role","row");
+        tr.setAttribute("aria-selected", String(x.id === selectedBirdId));
+
+        const sexLabel = x.sex === "M" ? "Samec" : x.sex === "F" ? "Samice" : "Nezn.";
+        const ringColorDot = ringDotColor(x.ringColor);
+
+        tr.innerHTML = `
+          <td><b>${escapeHTML(x.species || "")}</b>${x.breederId ? `<div style="margin-top:6px; color: rgba(29,27,22,.68); font-size:.86rem;">Chovatel: ${escapeHTML(getBreederNameById(x.breederId) || "—")}</div>` : ""}</td>
+          <td>${sexLabel}</td>
+          <td>${escapeHTML(x.ringNo || "")}</td>
+          <td><span class="tag"><span class="dot" style="background:${ringColorDot}"></span>${escapeHTML(x.ringColor || "—")}</span></td>
+          <td>${escapeHTML(x.acquired || "")}</td>
+          <td>${escapeHTML(x.animalColor || "")}</td>
+          <td>${escapeHTML(x.mutation || "")}</td>
+          <td>${escapeHTML(x.note || "")}</td>
+        `;
+
+        tr.addEventListener("click", ()=> selectBird(x.id));
+        tr.addEventListener("dblclick", ()=> openBirdDialog("edit", x.id));
+        tr.addEventListener("keydown", (e)=>{
+          if(e.key === "Enter") openBirdDialog("edit", x.id);
+        });
+
+        birdsTbody.appendChild(tr);
+      }
+
+      statTotalBirds.textContent = db.birds.length;
+      statFilteredBirds.textContent = rows.length;
+      statBreeders.textContent = db.breeders.length;
+
+      btnEditBird.disabled = !selectedBirdId;
+      btnDeleteBird.disabled = !selectedBirdId;
+
+      refreshPills();
+    }
+
+    function filteredBreeders(){
+      const q = normalize(breederSearch.value);
+      return db.breeders.filter(b=>{
+        if(!q) return true;
+        const hay = [b.first,b.last,b.address,b.phone,b.email,b.note,b.noteShort].map(normalize).join(" • ");
+        return hay.includes(q);
+      });
+    }
+
+    function renderBreeders(){
+      const rows = filteredBreeders();
+      breedersTbody.innerHTML = "";
+
+      for(const b of rows){
+        const tr = document.createElement("tr");
+        tr.dataset.id = b.id;
+        tr.tabIndex = 0;
+        tr.setAttribute("aria-selected", String(b.id === selectedBreederId));
+
+        tr.innerHTML = `
+          <td><b>${escapeHTML(b.first || "")}</b></td>
+          <td><b>${escapeHTML(b.last || "")}</b></td>
+          <td>${escapeHTML(b.address || "")}</td>
+          <td>${escapeHTML(b.phone || "")}</td>
+          <td>${escapeHTML(b.email || "")}</td>
+          <td>${escapeHTML(b.noteShort || b.note || "")}</td>
+        `;
+
+        tr.addEventListener("click", ()=> selectBreeder(b.id));
+        tr.addEventListener("dblclick", ()=> openBreederDialog("edit", b.id));
+        tr.addEventListener("keydown", (e)=>{
+          if(e.key === "Enter") openBreederDialog("edit", b.id);
+        });
+
+        breedersTbody.appendChild(tr);
+      }
+
+      statTotalBreeders.textContent = db.breeders.length;
+      statFilteredBreeders.textContent = rows.length;
+      statBirds2.textContent = db.birds.length;
+
+      btnEditBreeder.disabled = !selectedBreederId;
+      btnDeleteBreeder.disabled = !selectedBreederId;
+
+      refreshPills();
+    }
+
+    function escapeHTML(str){
+      return (str ?? "").toString()
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function getBreederById(id){
+      return db.breeders.find(b=> b.id === id) || null;
+    }
+    function getBreederNameById(id){
+      const b = getBreederById(id);
+      return b ? breederLabel(b) : "";
+    }
+
+    function selectBird(id){
+      selectedBirdId = id;
+      // rerender selection states without recalculating too much
+      [...birdsTbody.querySelectorAll("tr")].forEach(tr=>{
+        tr.setAttribute("aria-selected", String(tr.dataset.id === id));
+      });
+      btnEditBird.disabled = !selectedBirdId;
+      btnDeleteBird.disabled = !selectedBirdId;
+    }
+
+    function selectBreeder(id){
+      selectedBreederId = id;
+      [...breedersTbody.querySelectorAll("tr")].forEach(tr=>{
+        tr.setAttribute("aria-selected", String(tr.dataset.id === id));
+      });
+      btnEditBreeder.disabled = !selectedBreederId;
+      btnDeleteBreeder.disabled = !selectedBreederId;
+    }
+
+    /* =========
+       Dialogs
+    ========= */
+    function openBirdDialog(mode, id=null){
+      const isEdit = mode === "edit";
+      document.getElementById("dlgBirdTitle").textContent = isEdit ? "Upravit ptáka" : "Přidat ptáka";
+      birdId.value = isEdit ? id : "";
+
+      const x = isEdit ? db.birds.find(v=> v.id === id) : null;
+      birdSpecies.value = x?.species || "";
+      birdSex2.value = x?.sex || "U";
+      birdRingNo.value = x?.ringNo || "";
+      birdRingColor.value = x?.ringColor || "";
+      birdAcquired.value = x?.acquired || "";
+      birdColor.value = x?.animalColor || "";
+      birdMutation.value = x?.mutation || "";
+      birdExtra.value = x?.extra || "";
+      birdNote.value = x?.note || "";
+      birdBreeder2.value = x?.breederId || "";
+
+      dlgBird.showModal();
+      setTimeout(()=> birdSpecies.focus(), 50);
+    }
+
+    function closeBirdDialog(){
+      dlgBird.close();
+    }
+
+    function openBreederDialog(mode, id=null){
+      const isEdit = mode === "edit";
+      document.getElementById("dlgBreederTitle").textContent = isEdit ? "Upravit chovatele" : "Přidat chovatele";
+      breederId.value = isEdit ? id : "";
+
+      const b = isEdit ? db.breeders.find(v=> v.id === id) : null;
+      breederFirst.value = b?.first || "";
+      breederLast.value = b?.last || "";
+      breederAddress.value = b?.address || "";
+      breederPhone.value = b?.phone || "";
+      breederEmail.value = b?.email || "";
+      breederNoteShort.value = b?.noteShort || "";
+      breederNote.value = b?.note || "";
+
+      dlgBreeder.showModal();
+      setTimeout(()=> breederFirst.focus(), 50);
+    }
+
+    function closeBreederDialog(){
+      dlgBreeder.close();
+    }
+
+    /* =========
+       CRUD
+    ========= */
+    function upsertBird(payload){
+      // Optional uniqueness check for ringNo (soft)
+      const rn = normalize(payload.ringNo);
+      if(rn){
+        const conflict = db.birds.find(b => normalize(b.ringNo) === rn && b.id !== payload.id);
+        if(conflict){
+          const ok = confirm("Pozor: Číslo kroužku už existuje u jiného záznamu. Chceš přesto uložit?");
+          if(!ok) return false;
+        }
+      }
+
+      if(payload.id){
+        const idx = db.birds.findIndex(b=> b.id === payload.id);
+        if(idx !== -1) db.birds[idx] = payload;
+        else db.birds.unshift(payload);
+      }else{
+        payload.id = uid();
+        db.birds.unshift(payload);
+      }
+      saveDB(db);
+      refreshBreederSelects();
+      renderBirds();
+      renderBreeders();
+      refreshPills();
+      return payload.id;
+    }
+
+    function deleteBird(id){
+      db.birds = db.birds.filter(b=> b.id !== id);
+      saveDB(db);
+      selectedBirdId = null;
+      renderBirds();
+      renderBreeders();
+      showToast("Smazáno", "Záznam ptáka byl odstraněn.");
+    }
+
+    function upsertBreeder(payload){
+      if(payload.id){
+        const idx = db.breeders.findIndex(b=> b.id === payload.id);
+        if(idx !== -1) db.breeders[idx] = payload;
+        else db.breeders.unshift(payload);
+      }else{
+        payload.id = uid();
+        db.breeders.unshift(payload);
+      }
+      saveDB(db);
+      refreshBreederSelects();
+      renderBreeders();
+      renderBirds();
+      refreshPills();
+      return payload.id;
+    }
+
+    function deleteBreeder(id){
+      db.breeders = db.breeders.filter(b=> b.id !== id);
+      // detach birds
+      db.birds = db.birds.map(x => x.breederId === id ? ({...x, breederId: ""}) : x);
+      saveDB(db);
+      selectedBreederId = null;
+      refreshBreederSelects();
+      renderBreeders();
+      renderBirds();
+      showToast("Smazáno", "Chovatel byl odstraněn. Ptáci zůstali bez přiřazení.");
+    }
+
+    /* =========
+       CSV Export
+    ========= */
+    function toCSV(rows, headers){
+      const esc = (v) => {
+        const s = (v ?? "").toString();
+        if(/[",\n;]/.test(s)) return `"${s.replaceAll('"','""')}"`;
+        return s;
+      };
+
+      const sep = ";";
+      const head = headers.map(h=> esc(h.label)).join(sep);
+      const body = rows.map(r => headers.map(h=> esc(h.get(r))).join(sep)).join("\n");
+      return head + "\n" + body + "\n";
+    }
+
+    function downloadText(filename, text, mime="text/plain;charset=utf-8"){
+      const blob = new Blob([text], {type: mime});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(()=> URL.revokeObjectURL(url), 800);
+    }
+
+    function exportBirds(){
+      const rows = filteredBirds();
+      const csv = toCSV(rows, [
+        {label:"Druh", get:r=> r.species},
+        {label:"Pohlaví", get:r=> r.sex},
+        {label:"Číslo kroužku", get:r=> r.ringNo},
+        {label:"Barva kroužku", get:r=> r.ringColor},
+        {label:"Datum pořízení", get:r=> r.acquired},
+        {label:"Barva zvířete", get:r=> r.animalColor},
+        {label:"Mutace", get:r=> r.mutation},
+        {label:"Chovatel", get:r=> getBreederNameById(r.breederId)},
+        {label:"Další údaje", get:r=> r.extra},
+        {label:"Poznámka", get:r=> r.note},
+      ]);
+      downloadText(`ptaci_export_${new Date().toISOString().slice(0,10)}.csv`, csv, "text/csv;charset=utf-8");
+      showToast("Export hotov", "Ptáci byli exportováni do CSV (oddělovač je středník).");
+    }
+
+    function exportBreeders(){
+      const rows = filteredBreeders();
+      const csv = toCSV(rows, [
+        {label:"Jméno", get:r=> r.first},
+        {label:"Příjmení", get:r=> r.last},
+        {label:"Bydliště", get:r=> r.address},
+        {label:"Telefon", get:r=> r.phone},
+        {label:"E-mail", get:r=> r.email},
+        {label:"Poznámka krátká", get:r=> r.noteShort},
+        {label:"Poznámka", get:r=> r.note},
+      ]);
+      downloadText(`chovatele_export_${new Date().toISOString().slice(0,10)}.csv`, csv, "text/csv;charset=utf-8");
+      showToast("Export hotov", "Chovatelé byli exportováni do CSV.");
+    }
+
+    function exportAll(){
+      // Since no ZIP: download two files
+      exportBirds();
+      exportBreeders();
+    }
+
+    /* =========
+       Seed data
+    ========= */
+    function seed(){
+      const ok = confirm("Načíst ukázková data? (Přidá se k existujícím záznamům.)");
+      if(!ok) return;
+
+      const b1 = { id: uid(), first:"Petr", last:"Dvořák", address:"Olomouc", phone:"+420 777 123 456", email:"petr.dvorak@example.cz", noteShort:"Volat po 16h", note:"Chová ary a amazoňany." };
+      const b2 = { id: uid(), first:"Lenka", last:"Novotná", address:"Brno", phone:"+420 606 222 111", email:"lenka.novotna@example.cz", noteShort:"WhatsApp", note:"Andulky, korely; mutace." };
+
+      db.breeders.unshift(b1,b2);
+
+      db.birds.unshift(
+        { id: uid(), species:"Korela chocholatá", sex:"F", ringNo:"CZ-2024-019", ringColor:"modrá", acquired:"2024-05-12", animalColor:"šedá", mutation:"pearl", breederId:b2.id, extra:"klidná", note:"Dobře snáší manipulaci." },
+        { id: uid(), species:"Andulka vlnkovaná", sex:"M", ringNo:"CZ-2023-144", ringColor:"zelená", acquired:"2023-09-03", animalColor:"zelenožlutá", mutation:"lutino", breederId:b2.id, extra:"původ: vlastní odchov", note:"Silný zpěv." },
+        { id: uid(), species:"Amazoňan modročelý", sex:"U", ringNo:"CZ-2022-002", ringColor:"červená", acquired:"2022-02-20", animalColor:"zelená", mutation:"—", breederId:b1.id, extra:"DNA test plán", note:"Zapsat výsledky vyšetření." }
+      );
+
+      saveDB(db);
+      refreshBreederSelects();
+      renderBirds();
+      renderBreeders();
+      showToast("Načteno", "Ukázková data byla přidána.");
+    }
+
+    function wipeAll(){
+      const ok = confirm("Opravdu smazat veškerá data? Tato akce je nevratná.");
+      if(!ok) return;
+      db = { breeders: [], birds: [] };
+      saveDB(db);
+      selectedBirdId = null;
+      selectedBreederId = null;
+      refreshBreederSelects();
+      renderBirds();
+      renderBreeders();
+      showToast("Vymazáno", "Databáze byla vyčištěna.");
+    }
+
+    /* =========
+       Navigation
+    ========= */
+    function setView(name){
+      currentView = name;
+      for(const [k,el] of Object.entries(views)){
+        el.hidden = (k !== name);
+      }
+      navBtns.forEach(btn=>{
+        const is = btn.dataset.view === name;
+        btn.setAttribute("aria-current", is ? "page" : "false");
+      });
+
+      // Focus default control
+      if(name === "birds") setTimeout(()=> birdSearch.focus(), 60);
+      if(name === "breeders") setTimeout(()=> breederSearch.focus(), 60);
+    }
+
+    navBtns.forEach(btn=>{
+      btn.addEventListener("click", ()=> setView(btn.dataset.view));
+    });
+
+    /* =========
+       Events
+    ========= */
+    birdSearch.addEventListener("input", renderBirds);
+    birdSex.addEventListener("change", renderBirds);
+    birdBreeder.addEventListener("change", renderBirds);
+
+    breederSearch.addEventListener("input", renderBreeders);
+
+    btnAddBird.addEventListener("click", ()=> openBirdDialog("add"));
+    btnEditBird.addEventListener("click", ()=> selectedBirdId && openBirdDialog("edit", selectedBirdId));
+    btnDeleteBird.addEventListener("click", ()=>{
+      if(!selectedBirdId) return;
+      const ok = confirm("Smazat vybraného ptáka?");
+      if(ok) deleteBird(selectedBirdId);
+    });
+
+    btnAddBreeder.addEventListener("click", ()=> openBreederDialog("add"));
+    btnEditBreeder.addEventListener("click", ()=> selectedBreederId && openBreederDialog("edit", selectedBreederId));
+    btnDeleteBreeder.addEventListener("click", ()=>{
+      if(!selectedBreederId) return;
+      const ok = confirm("Smazat vybraného chovatele?");
+      if(ok) deleteBreeder(selectedBreederId);
+    });
+
+    btnExportBirds.addEventListener("click", exportBirds);
+    btnExportBreeders.addEventListener("click", exportBreeders);
+    btnExportAll.addEventListener("click", exportAll);
+
+    btnSeed.addEventListener("click", seed);
+    btnWipeAll.addEventListener("click", wipeAll);
+
+    btnClearSelection.addEventListener("click", ()=>{
+      selectedBirdId = null;
+      [...birdsTbody.querySelectorAll("tr")].forEach(tr=> tr.setAttribute("aria-selected","false"));
+      btnEditBird.disabled = true;
+      btnDeleteBird.disabled = true;
+      showToast("Výběr zrušen", "Není vybrán žádný pták.");
+    });
+
+    // Dialog close buttons
+    btnCloseBird.addEventListener("click", closeBirdDialog);
+    btnBirdCancel.addEventListener("click", closeBirdDialog);
+    btnCloseBreeder.addEventListener("click", closeBreederDialog);
+    btnBreederCancel.addEventListener("click", closeBreederDialog);
+
+    // Form submit: Bird
+    formBird.addEventListener("submit", (e)=>{
+      e.preventDefault();
+      const payload = {
+        id: birdId.value || "",
+        species: birdSpecies.value.trim(),
+        sex: birdSex2.value,
+        ringNo: birdRingNo.value.trim(),
+        ringColor: birdRingColor.value.trim(),
+        acquired: birdAcquired.value,
+        animalColor: birdColor.value.trim(),
+        mutation: birdMutation.value.trim(),
+        breederId: birdBreeder2.value,
+        extra: birdExtra.value.trim(),
+        note: birdNote.value.trim(),
+        createdAt: Date.now()
+      };
+
+      const id = upsertBird(payload);
+      if(!id) return; // cancelled due to ring conflict
+      selectedBirdId = id;
+      closeBirdDialog();
+      renderBirds();
+      showToast("Uloženo", "Záznam ptáka byl uložen.");
+    });
+
+    // Form submit: Breeder
+    formBreeder.addEventListener("submit", (e)=>{
+      e.preventDefault();
+      const payload = {
+        id: breederId.value || "",
+        first: breederFirst.value.trim(),
+        last: breederLast.value.trim(),
+        address: breederAddress.value.trim(),
+        phone: breederPhone.value.trim(),
+        email: breederEmail.value.trim(),
+        noteShort: breederNoteShort.value.trim(),
+        note: breederNote.value.trim(),
+        createdAt: Date.now()
+      };
+      const id = upsertBreeder(payload);
+      selectedBreederId = id;
+      closeBreederDialog();
+      refreshBreederSelects();
+      renderBreeders();
+      renderBirds();
+      showToast("Uloženo", "Záznam chovatele byl uložen.");
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e)=>{
+      // ignore while typing in inputs except for Escape
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      const typing = ["input","textarea","select"].includes(tag);
+
+      if(e.key === "Escape"){
+        if(dlgBird.open) closeBirdDialog();
+        if(dlgBreeder.open) closeBreederDialog();
+        return;
+      }
+
+      if(typing) return;
+
+      if(e.key.toLowerCase() === "n"){
+        e.preventDefault();
+        if(currentView === "birds") openBirdDialog("add");
+        if(currentView === "breeders") openBreederDialog("add");
+      }
+
+      if(e.key === "/"){
+        e.preventDefault();
+        if(currentView === "birds") birdSearch.focus();
+        if(currentView === "breeders") breederSearch.focus();
+      }
+
+      if(e.key.toLowerCase() === "e"){
+        e.preventDefault();
+        if(currentView === "birds") exportBirds();
+        if(currentView === "breeders") exportBreeders();
+        if(currentView === "about") exportAll();
+      }
+    });
+
+    /* =========
+       Scroll reveal (IO) – subtle
+    ========= */
+    (function(){
+      const els = document.querySelectorAll(".reveal");
+      const io = new IntersectionObserver((entries)=>{
+        for(const en of entries){
+          if(en.isIntersecting){
+            en.target.style.opacity = "1";
+            en.target.style.transform = "none";
+            io.unobserve(en.target);
+          }
+        }
+      }, { threshold: 0.08 });
+      els.forEach(el=> io.observe(el));
+    })();
+
+    /* =========
+       Init
+    ========= */
+    refreshBreederSelects();
+    refreshPills();
+    renderBirds();
+    renderBreeders();
+    setView("birds");
+  </script>
+</body>
+</html>
